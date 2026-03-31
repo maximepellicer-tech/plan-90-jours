@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pilotage Plan 90 Jours</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="p-6 font-sans">
+<h1 class="text-2xl font-bold mb-4">Pilotage Plan 90 Jours</h1>
+
+<div class="mb-4">
+  <button onclick="exportCR()" class="bg-black text-white px-4 py-2 rounded">Exporter CR</button>
+</div>
+
+<textarea id="notes" placeholder="Notes / décisions..." class="w-full border p-2 mb-4"></textarea>
+
+<div id="tasks"></div>
+
+<script>
+let tasks = [
+  {title:"Donner le cap", done:false, critical:true},
+  {title:"Créer organigramme", done:false, critical:true},
+  {title:"Mettre en place management", done:false, critical:true},
+  {title:"Suivi des agents", done:false, critical:true}
+];
+
+function render(){
+  const container = document.getElementById("tasks");
+  container.innerHTML = "";
+  tasks.forEach((t,i)=>{
+    container.innerHTML += `
+      <div class="flex justify-between border p-2 mb-2 rounded">
+        <span>${t.title}</span>
+        <button onclick="toggle(${i})">${t.done ? "Fait" : "À faire"}</button>
+      </div>
+    `;
+  });
+}
+
+function toggle(i){
+  tasks[i].done = !tasks[i].done;
+  render();
+}
+
+function exportCR(){
+  const done = tasks.filter(t=>t.done).length;
+  const total = tasks.length;
+  const notes = document.getElementById("notes").value;
+
+  const report = `
+PLAN 90 JOURS
+
+Avancement : ${Math.round(done/total*100)}%
+
+Notes :
+${notes}
+  `;
+
+  navigator.clipboard.writeText(report);
+  alert("CR copié");
+}
+
+render();
+</script>
+
+</body>
+</html>
